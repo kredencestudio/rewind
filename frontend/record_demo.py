@@ -7,11 +7,14 @@ Everything in the demo comes from here: nothing is written by hand except the li
 """
 
 import argparse
+import io
 import json
 import shutil
 import sys
 import urllib.request
 from pathlib import Path
+
+from PIL import Image
 
 OUT = Path(__file__).parent / "public" / "demo"
 # Shown as buttons. A name picks one recording to ask about; None asks all of them.
@@ -25,6 +28,20 @@ SUGGESTED = [
     ("someone enters the glass doors", None),
     ("a red car", "entrance-night-1.avi"),
 ]
+
+
+def pack(pictures: dict[str, Image.Image]) -> dict[str, list[int]]:
+    """Put all the small pictures on one sheet, so the demo is a few files and not hundreds."""
+    columns, width, height = 12, 264, 200
+    sheet = Image.new("RGB", (columns * width, (len(pictures) // columns + 1) * height))
+    places = {}
+    for n, (url, picture) in enumerate(pictures.items()):
+        picture.thumbnail((width, height))
+        x, y = n % columns * width, n // columns * height
+        sheet.paste(picture, (x, y))
+        places[url] = [x, y, picture.width, picture.height]
+    sheet.save(OUT / "pictures.jpg", quality=82)
+    return places
 
 
 def main() -> None:
@@ -44,23 +61,19 @@ def main() -> None:
 
     shutil.rmtree(OUT, ignore_errors=True)
     OUT.mkdir(parents=True)
-    pictures: dict[str, str] = {}
+    pictures: dict[str, Image.Image] = {}
 
-    def localise(moment: dict) -> dict:
+    def fetch_picture(moment: dict) -> None:
         url = moment["thumb_url"]
         if url and url not in pictures:
-            pictures[url] = f"{len(pictures)}.jpg"
-            (OUT / pictures[url]).write_bytes(get(url))
-        return moment | {"thumb_url": f"./demo/{pictures[url]}" if url else None}
+            pictures[url] = Image.open(io.BytesIO(get(url)))
 
     videos = [v for v in json.loads(get("/api/videos")) if v["status"] == "ready"]
     ids = {v["name"]: v["id"] for v in videos}
     events, zones = {}, {}
     for v in videos:
         (OUT / f"{v['id']}.mp4").write_bytes(get(f"/api/videos/{v['id']}/file"))
-        events[v["id"]] = [
-            localise(m) for m in json.loads(get(f"/api/videos/{v['id']}/events"))
-        ]
+        events[v["id"]] = json.loads(get(f"/api/videos/{v['id']}/events"))
         zones[v["camera_id"]] = json.loads(get(f"/api/cameras/{v['camera_id']}/zones"))
         v.pop("ingest_stats")
 
@@ -73,7 +86,8 @@ def main() -> None:
     for question, video_id in dict.fromkeys(wanted):
         answer = json.loads(get("/api/ask", {"question": question, "video_id": video_id}))
         for part in ("moments", "closest"):
-            answer[part] = [localise(m) for m in answer[part]]
+            for moment in answer[part]:
+                fetch_picture(moment)
         answers.append({"question": question, "video_id": video_id, "answer": answer})
         print(f"{len(answers)} {answer['mode']} {question}", file=sys.stderr, flush=True)
 
@@ -85,6 +99,7 @@ def main() -> None:
         "suggestions": [
             {"question": q, "video_id": ids[name] if name else None} for q, name in SUGGESTED
         ],
+        "pictures": pack(pictures),
         "report": json.loads(args.report.read_text()),
     }
     (OUT / "recording.json").write_text(json.dumps(recording))

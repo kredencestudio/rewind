@@ -172,7 +172,6 @@ export function App() {
         <div className="bench">
           <div ref={player}>
             {video && ready ? (
-              <>
                 <Player
                   key={video.id}
                   video={video}
@@ -183,8 +182,6 @@ export function App() {
                   onPick={show}
                   onZonesChanged={reload}
                 />
-                <EventLog events={events} playing={playing} onPick={show} />
-              </>
             ) : (
               <p className="empty">
                 {video
@@ -193,6 +190,7 @@ export function App() {
               </p>
             )}
           </div>
+          {video && ready && <EventLog events={events} playing={playing} onPick={show} />}
           <Results answer={answer} busy={busy} agent={scope !== null} playing={playing} onPick={show} />
         </div>
         <Library videos={videos} selected={selected} onSelect={(id) => {

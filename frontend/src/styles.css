@@ -270,8 +270,8 @@ main {
   align-items: center;
   font-size: 15px;
 }
-.log {
-  margin-top: 24px;
+.bench > .results {
+  grid-area: 1 / 2 / span 2;
 }
 .row {
   display: flex;
@@ -421,6 +421,9 @@ main {
 @media (max-width: 860px) {
   .bench {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .bench > .results {
+    grid-area: 2 / 1;
   }
   .bars > div {
     grid-template-columns: minmax(0, 1fr) 92px;

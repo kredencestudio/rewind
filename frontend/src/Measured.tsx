@@ -82,6 +82,15 @@ export function Measured() {
           {r.wrongly_refused.hits} questions, which is why Rewind does worse on looks by {lost}. Those
           frames are still offered under "closest frames".
         </p>
+        <div className="block">
+          <h2>The bag detector found 9 of 11 bags left, with 6 false alarms</h2>
+          <p>
+            Checked by looking at every report on all {r.clips} clips. Three false alarms came from
+            the crowded station hall and two from a meeting room as its light changed. It missed an
+            instrument case in that same room, and a bag left just after the night camera
+            brightened.
+          </p>
+        </div>
         <div className="pair">
           <div className="block">
             <h2>Time to process one hour of video</h2>
@@ -129,6 +138,10 @@ export function Measured() {
             <li>
               The set is small: {Math.round(r.video_minutes)} minutes of video and {rewind.all.n} test
               questions. The lead over plain CLIP could partly be luck.
+            </li>
+            <li>
+              Two of the 6 right answers about before and after were partly luck: a false bag alarm
+              happened close to the right time.
             </li>
             <li>
               Claude wrote the questions and marked the right times by looking at the clips, before

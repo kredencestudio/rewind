@@ -9,12 +9,31 @@ interface Recording {
   zones: Record<number, Zone[]>;
   answers: (Suggestion & { answer: Answer })[];
   suggestions: Suggestion[];
+  pictures: Record<string, [number, number, number, number]>; // places on pictures.jpg
   report: Report;
 }
 
 const load = <T,>(name: string): Promise<T> => fetch(`./demo/${name}.json`).then((r) => r.json());
 const recording = load<Recording>("recording");
 export const report = recording.then((r) => r.report);
+
+// Cut the sheet into pictures and point the answers at them.
+const pictures = recording.then(async ({ pictures: places, answers }) => {
+  const sheet = await createImageBitmap(await (await fetch("./demo/pictures.jpg")).blob());
+  const urls: Record<string, string> = {};
+  await Promise.all(
+    Object.entries(places).map(async ([name, [x, y, w, h]]) => {
+      const canvas = document.createElement("canvas");
+      [canvas.width, canvas.height] = [w, h];
+      canvas.getContext("2d")!.drawImage(sheet, x, y, w, h, 0, 0, w, h);
+      const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg"));
+      if (blob) urls[name] = URL.createObjectURL(blob);
+    }),
+  );
+  for (const { answer } of answers)
+    for (const m of [...answer.moments, ...answer.closest])
+      m.thumb_url = urls[m.thumb_url ?? ""] ?? null;
+});
 
 const words = (text: string) => text.toLowerCase().replace(/[^a-z ]/g, "").split(/\s+/).join(" ").trim();
 const off = () => Promise.reject(new Error("This needs the full app. The demo only plays back."));
@@ -31,6 +50,7 @@ export const demo: Api = {
   suggestions: async () => (await recording).suggestions,
   fileUrl: (video) => (files[video.id] ??= download(video.id)),
   ask: async (question, videoId) => {
+    await pictures;
     const { answers } = await recording;
     const match = answers.find(
       (a) => words(a.question) === words(question) && a.video_id === videoId,

@@ -59,7 +59,11 @@ Measured on 12 public clips (22 minutes) with 62 questions. The table is the
 
 What this says:
 
-- **The gain is in order and in saying no.** The agent got all 6 before and after questions right.
+- **The gain is in order and in saying no.** The agent got all 6 before and after questions right. Two
+  of those were partly luck: a false bag alarm happened close to the right time.
+- **The bag detector found 9 of 11 bags left, with 6 false alarms,** checked by looking at every report
+  on all 12 clips. Three false alarms came from the crowded station hall and two from a meeting room as
+  its light changed.
 - **Events did not beat CLIP on event questions here.** Both got 7 of 11. On the tuning clips they did. Events
   are still what the agent reads, and what lets it say that nothing happened.
 - **The cut-off is too strict on new cameras.** It hid a right answer 5 times. The next step is more
