@@ -2,7 +2,6 @@
 
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import datetime, timedelta
 
 import numpy as np
 import psycopg
@@ -11,17 +10,13 @@ import psycopg
 @dataclass(frozen=True)
 class Hit:
     video_id: int
-    camera: str
-    video_path: str
-    started_at: datetime | None
     t: float
+    t_end: float
     thumb_path: str
-    # Cosine similarity. Only useful for ranking: it is not a probability.
+    # Cosine similarity with the question. Useful for ranking within one video only.
     score: float
-
-    @property
-    def clock_time(self) -> datetime | None:
-        return self.started_at + timedelta(seconds=self.t) if self.started_at else None
+    # How far the score is above this video's average for the same question.
+    margin: float
 
 
 def search(
@@ -32,11 +27,13 @@ def search(
     k: int,
     gap_s: float,
     video_id: int | None = None,
+    after: float = 0,
+    before: float = float("inf"),
 ) -> list[Hit]:
     """The k best separate moments for a question."""
     limit = 200
     while True:
-        hits = ranked_frames(conn, vector, model, limit, video_id)
+        hits = ranked_frames(conn, vector, model, limit, video_id, after, before)
         moments = best_moments(hits, k, gap_s)
         if len(moments) == k or len(hits) < limit:
             return moments
@@ -50,21 +47,44 @@ def ranked_frames(
     model: str,
     limit: int,
     video_id: int | None = None,
+    after: float = 0,
+    before: float = float("inf"),
 ) -> list[Hit]:
-    """The closest frames, best first, with neighbours left in."""
+    """The closest frames, best first, with neighbours left in.
+
+    Ranked by margin. The camera's background is in every frame, so some questions score high on
+    all of them: "a person on a road" on any street camera. Taking away the video's average leaves
+    what this frame adds. Within one video that changes no order. Across videos it stops one camera
+    from winning everything. The average is weighted by time, because sampling keeps more frames
+    where things happen.
+    """
     # <=> is pgvector's cosine distance, which is 1 - cosine similarity.
     sql = """
-        SELECT v.id, c.name, v.path, v.started_at, f.t_start, f.thumb_path,
-               1 - (f.embedding <=> %(vector)s) AS score
-        FROM frames f
-        JOIN videos v ON v.id = f.video_id
-        JOIN cameras c ON c.id = v.camera_id
-        WHERE f.model = %(model)s
-          AND (%(video_id)s::bigint IS NULL OR f.video_id = %(video_id)s)
-        ORDER BY f.embedding <=> %(vector)s, f.id
+        WITH scored AS (
+            SELECT id, video_id, t_start, t_end, thumb_path,
+                   1 - (embedding <=> %(vector)s) AS score
+            FROM frames
+            WHERE model = %(model)s
+              AND (%(video_id)s::bigint IS NULL OR video_id = %(video_id)s)
+        ), usual AS (
+            SELECT video_id, sum(score * (t_end - t_start + 0.001)) / sum(t_end - t_start + 0.001)
+                   AS score
+            FROM scored GROUP BY video_id
+        )
+        SELECT s.video_id, s.t_start, s.t_end, s.thumb_path, s.score, s.score - u.score AS margin
+        FROM scored s JOIN usual u USING (video_id)
+        WHERE s.t_start >= %(after)s AND s.t_start < %(before)s
+        ORDER BY margin DESC, s.id
         LIMIT %(limit)s
     """
-    params = {"vector": vector, "model": model, "video_id": video_id, "limit": limit}
+    params = {
+        "vector": vector,
+        "model": model,
+        "video_id": video_id,
+        "limit": limit,
+        "after": after,
+        "before": before,
+    }
     return [Hit(*row) for row in conn.execute(sql, params)]
 
 
