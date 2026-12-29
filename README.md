@@ -15,7 +15,7 @@ You need Docker.
 docker compose up -d --build
 ```
 
-Open http://localhost:8000 and add a recording. The first run downloads the CLIP and YOLO weights
+Open http://localhost:8000 and add a recording. The image is large (about 8 GB) because PyTorch brings its GPU libraries. The first run downloads the CLIP and YOLO weights
 (about 650 MB). After that, nothing needs the internet and no footage leaves the machine.
 
 Before and after questions use a small language model that also runs locally (2.5 GB). Without it,

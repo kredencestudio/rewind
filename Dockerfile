@@ -7,15 +7,16 @@ COPY frontend/ ./
 RUN npm run build
 
 FROM python:3.13-slim
-# OpenCV needs these two system libraries even when it opens no windows.
-RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 \
-    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY backend/pyproject.toml backend/
 COPY backend/rewind backend/rewind
 COPY backend/migrations backend/migrations
 # Editable, so the code finds the migrations and the built frontend beside it.
-RUN pip install --no-cache-dir -e backend
+# YOLO asks for the OpenCV build that opens windows, which needs system graphics libraries. The
+# headless build is the same code without them.
+RUN pip install --no-cache-dir -e backend \
+    && pip uninstall -y opencv-python \
+    && pip install --no-cache-dir opencv-python-headless
 COPY --from=frontend /build/dist frontend/dist
 RUN useradd --create-home rewind && mkdir -p data/models && chown -R rewind data
 USER rewind
