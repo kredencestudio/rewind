@@ -1,6 +1,23 @@
+x-rewind: &rewind
+  build: .
+  image: rewind
+  restart: unless-stopped
+  environment:
+    REWIND_DATABASE_URL: postgresql://rewind:rewind@db:5432/rewind
+    REWIND_OLLAMA_URL: http://ollama:11434
+    REWIND_CLIP_MODEL: ${REWIND_CLIP_MODEL:-ViT-B-32}
+    REWIND_CLIP_WEIGHTS: ${REWIND_CLIP_WEIGHTS:-laion2b_s34b_b79k}
+    REWIND_AGENT_MODEL: ${REWIND_AGENT_MODEL:-qwen3:4b-instruct}
+  volumes:
+    - data:/app/data
+  depends_on:
+    db:
+      condition: service_healthy
+
 services:
   db:
     image: pgvector/pgvector:1.0.0-pg17
+    restart: unless-stopped
     environment:
       POSTGRES_USER: rewind
       POSTGRES_PASSWORD: rewind
@@ -14,5 +31,26 @@ services:
       test: ["CMD-SHELL", "pg_isready -U rewind -d rewind"]
       interval: 2s
       retries: 15
+
+  api:
+    <<: *rewind
+    ports:
+      # There is no login, so this must stay on localhost.
+      - "127.0.0.1:8000:8000"
+
+  worker:
+    <<: *rewind
+    command: python -m rewind.worker.main
+
+  # Only needed for before and after questions. Without it, they fall back to plain search.
+  ollama:
+    image: ollama/ollama
+    restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama
+    profiles: [agent]
+
 volumes:
   db:
+  data:
+  ollama:
