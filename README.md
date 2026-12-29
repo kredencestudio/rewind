@@ -7,6 +7,8 @@ get the clip that answers it, or a clear "no match found".
 - **Events:** "when did someone leave a bag?"
 - **Order:** "who walked past after the bag was left?"
 
+The Insights tab charts what happened in every recording, and when.
+
 ## Run it
 
 You need Docker.

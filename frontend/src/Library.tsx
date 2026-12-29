@@ -18,7 +18,11 @@ export function Library({ videos, selected, onSelect, onChanged }: Props) {
       <ul>
         {videos.map((v) => (
           <li key={v.id}>
-            <button aria-pressed={v.id === selected} disabled={v.status !== "ready"} onClick={() => onSelect(v.id)}>
+            <button
+              aria-pressed={v.id === selected}
+              disabled={v.status !== "ready"}
+              onClick={() => onSelect(v.id)}
+            >
               <b>{plainName(v.name)}</b>
               <span>
                 {v.camera}
@@ -78,17 +82,35 @@ function Upload({ onChanged }: { onChanged: () => void }) {
     <form className="upload" onSubmit={submit}>
       <label>
         Video file
-        <input id="file" type="file" accept="video/*,.avi,.mkv,.ts" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+        <input
+          id="file"
+          type="file"
+          accept="video/*,.avi,.mkv,.ts"
+          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+        />
       </label>
       <label>
         Camera
-        <input id="camera" value={camera} placeholder="Front door" onChange={(e) => setCamera(e.target.value)} />
+        <input
+          id="camera"
+          value={camera}
+          placeholder="Front door"
+          onChange={(e) => setCamera(e.target.value)}
+        />
       </label>
       <label>
         Recording started
-        <input id="started" type="datetime-local" step="1" value={startedAt} onChange={(e) => setStartedAt(e.target.value)} />
+        <input
+          id="started"
+          type="datetime-local"
+          step="1"
+          value={startedAt}
+          onChange={(e) => setStartedAt(e.target.value)}
+        />
       </label>
-      <button disabled={!file || sent !== null}>{sent === null ? "Add recording" : `Sending ${Math.round(sent * 100)}%`}</button>
+      <button disabled={!file || sent !== null}>
+        {sent === null ? "Add recording" : `Sending ${Math.round(sent * 100)}%`}
+      </button>
       {problem && <p role="alert">{problem}</p>}
     </form>
   );

@@ -17,7 +17,12 @@ export function EventLog({ events, playing, onPick }: Props) {
     <section className="log">
       <div className="row">
         <h2>What was recorded</h2>
-        <select id="lane" aria-label="Kind of event" value={lane} onChange={(e) => setLane(e.target.value)}>
+        <select
+          id="lane"
+          aria-label="Kind of event"
+          value={lane}
+          onChange={(e) => setLane(e.target.value)}
+        >
           <option value="">Everything ({events.length})</option>
           {LANES.map((l) => (
             <option key={l.name}>{l.name}</option>

@@ -1,13 +1,25 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 
-import { type Answer, type Moment, type Suggestion, type Video, type Zone, api, isDemo } from "./api";
+import {
+  type Answer,
+  type Moment,
+  type Suggestion,
+  type Video,
+  type Zone,
+  api,
+  isDemo,
+} from "./api";
 import { EventLog } from "./EventLog";
 import { plainName } from "./format";
+import { Insights } from "./Insights";
 import { Library } from "./Library";
 import { Player } from "./Player";
 import { Results } from "./Results";
 
+// Only the demo has test results: they are about our test footage, not the user's recordings.
 const Measured = isDemo ? (await import("./Measured")).Measured : null;
+
+const readView = () => (location.hash === "#insights" ? "insights" : "search");
 
 export function App() {
   const [videos, setVideos] = useState<Video[]>([]);
@@ -21,6 +33,7 @@ export function App() {
   const [playing, setPlaying] = useState<Moment | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [view, setView] = useState(readView);
   const latest = useRef(0);
   const player = useRef<HTMLDivElement>(null);
 
@@ -32,6 +45,15 @@ export function App() {
     } catch {
       setProblem("Rewind's server is not answering. Check that it is running.");
     }
+  }, []);
+
+  useEffect(() => {
+    const follow = () => {
+      setView(readView());
+      scrollTo(0, 0);
+    };
+    addEventListener("hashchange", follow);
+    return () => removeEventListener("hashchange", follow);
   }, []);
 
   useEffect(() => {
@@ -63,11 +85,14 @@ export function App() {
     setEvents([]);
     setZones([]);
     if (ready && selected !== null && cameraId !== undefined)
-      Promise.all([api.events(selected), api.zones(cameraId)]).then(([e, z]) => {
-        if (!current) return;
-        setEvents(e);
-        setZones(z);
-      }, () => setProblem("The events for this video could not be loaded."));
+      Promise.all([api.events(selected), api.zones(cameraId)]).then(
+        ([e, z]) => {
+          if (!current) return;
+          setEvents(e);
+          setZones(z);
+        },
+        () => setProblem("The events for this video could not be loaded."),
+      );
     return () => {
       current = false;
     };
@@ -114,56 +139,76 @@ export function App() {
         <div className="wide">
           <div className="title">
             <h1>Rewind</h1>
-            <p>Ask your camera recordings a question.</p>
+            <nav>
+              <a href="#search" aria-current={view === "search" ? "page" : undefined}>
+                Search
+              </a>
+              <a href="#insights" aria-current={view === "insights" ? "page" : undefined}>
+                Insights
+              </a>
+            </nav>
           </div>
-          <form onSubmit={submit} role="search">
-            <input
-              id="question"
-              type="search"
-              aria-label="Question"
-              placeholder="When did someone leave a bag?"
-              value={question}
-              maxLength={500}
-              onChange={(e) => setQuestion(e.target.value)}
-            />
-            <select
-              id="scope"
-              aria-label="Where to search"
-              value={scope ?? ""}
-              onChange={(e) => setScope(e.target.value ? Number(e.target.value) : null)}
-            >
-              <option value="">All recordings</option>
-              {videos
-                .filter((v) => v.status === "ready")
-                .map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {plainName(v.name)}
-                  </option>
+          {view === "search" && (
+            <>
+              <form onSubmit={submit} role="search">
+                <input
+                  id="question"
+                  type="search"
+                  aria-label="Question"
+                  placeholder="When did someone leave a bag?"
+                  value={question}
+                  maxLength={500}
+                  onChange={(e) => setQuestion(e.target.value)}
+                />
+                <select
+                  id="scope"
+                  aria-label="Where to search"
+                  value={scope ?? ""}
+                  onChange={(e) => setScope(e.target.value ? Number(e.target.value) : null)}
+                >
+                  <option value="">All recordings</option>
+                  {videos
+                    .filter((v) => v.status === "ready")
+                    .map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {plainName(v.name)}
+                      </option>
+                    ))}
+                </select>
+                <button disabled={busy || !question.trim()}>{busy ? "Looking" : "Search"}</button>
+              </form>
+              <div className="suggestions">
+                {suggestions.map((s) => (
+                  <button
+                    key={`${s.question}${s.video_id}`}
+                    aria-pressed={question === s.question && scope === s.video_id}
+                    onClick={() => ask(s.question, s.video_id)}
+                  >
+                    {s.question}
+                  </button>
                 ))}
-            </select>
-            <button disabled={busy || !question.trim()}>{busy ? "Looking" : "Search"}</button>
-          </form>
-          <div className="suggestions">
-            {suggestions.map((s) => (
-              <button
-                key={`${s.question}${s.video_id}`}
-                aria-pressed={question === s.question && scope === s.video_id}
-                onClick={() => ask(s.question, s.video_id)}
-              >
-                {s.question}
-              </button>
-            ))}
-          </div>
-          {isDemo && (
-            <p className="small">
-              Every answer here was recorded from the real system running on public test footage. It
-              plays back in your browser, with no server behind it.
-            </p>
+              </div>
+              {isDemo && (
+                <p className="small">Demo with recorded real answers. Pick a question above.</p>
+              )}
+            </>
           )}
         </div>
       </header>
 
-      <main className="wide">
+      {view === "insights" && (
+        <main className="wide insights">
+          <Insights
+            videos={videos}
+            onPick={(m) => {
+              location.hash = "search";
+              show(m, false);
+            }}
+          />
+          {Measured && <Measured />}
+        </main>
+      )}
+      <main className="wide" hidden={view !== "search"}>
         {problem && (
           <p className="problem" role="alert">
             {problem}
@@ -172,16 +217,16 @@ export function App() {
         <div className="bench">
           <div ref={player}>
             {video && ready ? (
-                <Player
-                  key={video.id}
-                  video={video}
-                  events={events}
-                  zones={zones}
-                  results={answer?.moments ?? []}
-                  playing={playing?.video_id === video.id ? playing : null}
-                  onPick={show}
-                  onZonesChanged={reload}
-                />
+              <Player
+                key={video.id}
+                video={video}
+                events={events}
+                zones={zones}
+                results={answer?.moments ?? []}
+                playing={playing?.video_id === video.id ? playing : null}
+                onPick={show}
+                onZonesChanged={reload}
+              />
             ) : (
               <p className="empty">
                 {video
@@ -191,14 +236,24 @@ export function App() {
             )}
           </div>
           {video && ready && <EventLog events={events} playing={playing} onPick={show} />}
-          <Results answer={answer} busy={busy} agent={scope !== null} playing={playing} onPick={show} />
+          <Results
+            answer={answer}
+            busy={busy}
+            agent={scope !== null}
+            playing={playing}
+            onPick={show}
+          />
         </div>
-        <Library videos={videos} selected={selected} onSelect={(id) => {
-          setSelected(id);
-          setPlaying(null);
-        }} onChanged={refresh} />
+        <Library
+          videos={videos}
+          selected={selected}
+          onSelect={(id) => {
+            setSelected(id);
+            setPlaying(null);
+          }}
+          onChanged={refresh}
+        />
       </main>
-      {Measured && <Measured />}
     </>
   );
 }

@@ -71,7 +71,8 @@ export function Player({ video, events, zones, results, playing, onPick, onZones
 
   const at = (t: number) => `${Math.min(100, (100 * t) / Math.max(length, 0.1))}%`;
   const outline = (points: Point[]) => points.map(([x, y]) => `${x * 100},${y * 100}`).join(" ");
-  const box = playing?.box && now >= playing.t && now <= playing.t_end + TAIL_S ? playing.box : null;
+  const box =
+    playing?.box && now >= playing.t && now <= playing.t_end + TAIL_S ? playing.box : null;
 
   return (
     <section className="player">
@@ -211,8 +212,17 @@ function Zones({
       {drawing ? (
         <>
           <p>Click the corners of the area in the picture. {drawing.length} so far.</p>
-          <input id="zone-name" aria-label="Zone name" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
-          <button disabled={drawing.length < 3 || !name.trim()} onClick={() => attempt(() => api.saveZone(video.camera_id, name, drawing))}>
+          <input
+            id="zone-name"
+            aria-label="Zone name"
+            value={name}
+            maxLength={40}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <button
+            disabled={drawing.length < 3 || !name.trim()}
+            onClick={() => attempt(() => api.saveZone(video.camera_id, name, drawing))}
+          >
             Save zone
           </button>
           <button disabled={!drawing.length} onClick={() => setDrawing(drawing.slice(0, -1))}>

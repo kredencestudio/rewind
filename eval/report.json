@@ -560,5 +560,11 @@
       "hits": 39,
       "n": 46
     }
+  },
+  "bags": {
+    "note": "Every 'left' report on all 12 clips, checked by eye. Checked by Claude, not yet by a person.",
+    "found": 9,
+    "missed": 2,
+    "false_alarms": 6
   }
 }

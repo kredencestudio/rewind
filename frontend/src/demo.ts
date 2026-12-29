@@ -13,7 +13,7 @@ interface Recording {
   report: Report;
 }
 
-const load = <T,>(name: string): Promise<T> => fetch(`./demo/${name}.json`).then((r) => r.json());
+const load = <T>(name: string): Promise<T> => fetch(`./demo/${name}.json`).then((r) => r.json());
 const recording = load<Recording>("recording");
 export const report = recording.then((r) => r.report);
 
@@ -35,7 +35,13 @@ const pictures = recording.then(async ({ pictures: places, answers }) => {
       m.thumb_url = urls[m.thumb_url ?? ""] ?? null;
 });
 
-const words = (text: string) => text.toLowerCase().replace(/[^a-z ]/g, "").split(/\s+/).join(" ").trim();
+const words = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z ]/g, "")
+    .split(/\s+/)
+    .join(" ")
+    .trim();
 const off = () => Promise.reject(new Error("This needs the full app. The demo only plays back."));
 
 // Loaded whole, because a page host may not support jumping to the middle of a file.

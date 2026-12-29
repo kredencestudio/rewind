@@ -60,7 +60,12 @@ export interface Api {
   ask(question: string, videoId: number | null): Promise<Answer>;
   fileUrl(video: Video): Promise<string>;
   suggestions(): Promise<Suggestion[]>;
-  upload(file: File, camera: string, startedAt: string, onSent: (part: number) => void): Promise<void>;
+  upload(
+    file: File,
+    camera: string,
+    startedAt: string,
+    onSent: (part: number) => void,
+  ): Promise<void>;
   retry(videoId: number): Promise<void>;
   saveZone(cameraId: number, name: string, polygon: Point[]): Promise<void>;
   deleteZone(id: number): Promise<void>;

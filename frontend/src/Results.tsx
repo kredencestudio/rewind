@@ -14,7 +14,9 @@ export function Results({ answer, busy, agent, playing, onPick }: Props) {
     return (
       <section className="results" aria-live="polite">
         <h2>Looking</h2>
-        {agent && <p>Questions about before and after go to the local AI agent, which can take a minute.</p>}
+        {agent && (
+          <p>Questions about before and after go to the local AI agent, which can take a minute.</p>
+        )}
       </section>
     );
   if (!answer)
@@ -22,8 +24,8 @@ export function Results({ answer, busy, agent, playing, onPick }: Props) {
       <section className="results">
         <h2>Results</h2>
         <p>
-          Ask about how something looked, about something that happened, or about what came before or
-          after it.
+          Ask about how something looked, about something that happened, or about what came before
+          or after it.
         </p>
       </section>
     );
@@ -52,7 +54,11 @@ export function Results({ answer, busy, agent, playing, onPick }: Props) {
   );
 }
 
-function Clips({ moments, playing, onPick }: Pick<Props, "playing" | "onPick"> & { moments: Moment[] }) {
+function Clips({
+  moments,
+  playing,
+  onPick,
+}: Pick<Props, "playing" | "onPick"> & { moments: Moment[] }) {
   return (
     <ol className="clips">
       {moments.map((m) => (

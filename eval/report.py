@@ -78,6 +78,7 @@ def main() -> None:
             for kind in ("appearance", "event", "order")
             if (rows := [q for q in questions if q["ranges"] and q["type"] == kind])
         },
+        "bags": json.loads((Path(__file__).parent / "bag_review.json").read_text()),
         "test": test["summary"],
         "tune": tune["summary"],
         "agent_seconds": sum(q["agent"]["seconds"] for q in order) / len(order),
