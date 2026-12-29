@@ -1,3 +1,0 @@
-{"id": "q1", "video": "entrance.mp4", "question": "a person in a red jacket", "type": "appearance", "split": "tune", "ranges": [[62, 75], [301, 310]]}
-{"id": "q2", "video": "entrance.mp4", "question": "someone leaves a bag near the door", "type": "event", "split": "test", "ranges": [[412, 420]]}
-{"id": "q3", "video": "entrance.mp4", "question": "a dog walks in", "type": "appearance", "split": "test", "ranges": []}
