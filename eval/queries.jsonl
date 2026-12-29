@@ -1,0 +1,62 @@
+{"id": "q01", "video": "corridor.avi", "question": "a person wearing a checked shirt", "type": "appearance", "split": "tune", "ranges": [[16, 21], [48, 53], [67, 72]]}
+{"id": "q02", "video": "corridor.avi", "question": "a person in a striped black shirt", "type": "appearance", "split": "tune", "ranges": [[6, 11], [19, 24], [58, 63]]}
+{"id": "q03", "video": "corridor.avi", "question": "a person carrying a backpack", "type": "appearance", "split": "tune", "ranges": [[33, 43]]}
+{"id": "q04", "video": "corridor.avi", "question": "when did someone leave a bag?", "type": "event", "split": "tune", "ranges": [[42, 50]]}
+{"id": "q05", "video": "corridor.avi", "question": "what happened right before the bag was left?", "type": "order", "split": "tune", "ranges": [[33, 43]]}
+{"id": "q06", "video": "corridor.avi", "question": "what happened right after the bag was left?", "type": "order", "split": "tune", "ranges": [[48, 63]]}
+{"id": "q07", "video": "corridor.avi", "question": "a dog", "type": "appearance", "split": "tune", "ranges": []}
+{"id": "q08", "video": "corridor.avi", "question": "someone picks up the bag", "type": "event", "split": "tune", "ranges": []}
+{"id": "q09", "video": "pavement-2.avi", "question": "a person with a pink umbrella", "type": "appearance", "split": "tune", "ranges": [[75, 86]]}
+{"id": "q10", "video": "pavement-2.avi", "question": "a person in a brown jacket", "type": "appearance", "split": "tune", "ranges": [[28, 37], [50, 73], [81, 87]]}
+{"id": "q11", "video": "pavement-2.avi", "question": "someone puts a bag down on the ground and walks away", "type": "event", "split": "tune", "ranges": [[55, 73]]}
+{"id": "q12", "video": "pavement-2.avi", "question": "who walked past after the bag was left?", "type": "order", "split": "tune", "ranges": [[73, 86]]}
+{"id": "q13", "video": "pavement-2.avi", "question": "what happened before the bag was left?", "type": "order", "split": "tune", "ranges": [[28, 37], [49, 56]]}
+{"id": "q14", "video": "pavement-2.avi", "question": "a bicycle", "type": "appearance", "split": "tune", "ranges": []}
+{"id": "q15", "video": "entrance-night-1.avi", "question": "two people sitting together on the steps", "type": "appearance", "split": "tune", "ranges": [[19, 53]]}
+{"id": "q16", "video": "entrance-night-1.avi", "question": "when was a bag left behind?", "type": "event", "split": "tune", "ranges": [[30, 69]]}
+{"id": "q17", "video": "entrance-night-1.avi", "question": "who came in after the bag was left?", "type": "order", "split": "tune", "ranges": [[69, 77], [97, 107]]}
+{"id": "q18", "video": "entrance-night-1.avi", "question": "a red car", "type": "appearance", "split": "tune", "ranges": []}
+{"id": "q19", "video": "meeting-room-3.avi", "question": "a purple bag", "type": "appearance", "split": "tune", "ranges": [[17, 83]]}
+{"id": "q20", "video": "meeting-room-3.avi", "question": "someone enters the room", "type": "event", "split": "tune", "ranges": [[15, 19]]}
+{"id": "q21", "video": "meeting-room-3.avi", "question": "someone leaves a bag on the table", "type": "event", "split": "tune", "ranges": [[31, 41]]}
+{"id": "q22", "video": "meeting-room-3.avi", "question": "what happened before the bag was left on the table?", "type": "order", "split": "tune", "ranges": [[15, 33]]}
+{"id": "q23", "video": "meeting-room-3.avi", "question": "a person riding a bicycle", "type": "appearance", "split": "tune", "ranges": []}
+{"id": "q24", "video": "meeting-room-3.avi", "question": "someone takes the bag away", "type": "event", "split": "tune", "ranges": []}
+{"id": "q25", "video": "pavement-1.avi", "question": "a group of people in red shirts", "type": "appearance", "split": "test", "ranges": [[32, 48]]}
+{"id": "q26", "video": "pavement-1.avi", "question": "a white scooter", "type": "appearance", "split": "test", "ranges": [[81, 94]]}
+{"id": "q27", "video": "pavement-1.avi", "question": "a woman with a shoulder bag", "type": "appearance", "split": "test", "ranges": [[67, 77]]}
+{"id": "q28", "video": "pavement-1.avi", "question": "when did someone leave a bag?", "type": "event", "split": "test", "ranges": [[69, 73]]}
+{"id": "q29", "video": "pavement-1.avi", "question": "who walked past right after the bag was left?", "type": "order", "split": "test", "ranges": [[71, 78]]}
+{"id": "q30", "video": "pavement-1.avi", "question": "a dog on a lead", "type": "appearance", "split": "test", "ranges": []}
+{"id": "q31", "video": "pavement-3.avi", "question": "a person in a brown jacket", "type": "appearance", "split": "test", "ranges": [[9, 24], [29, 39]]}
+{"id": "q32", "video": "pavement-3.avi", "question": "someone leaves a bag beside the blue box", "type": "event", "split": "test", "ranges": [[13, 23]]}
+{"id": "q33", "video": "pavement-3.avi", "question": "what happened after the bag was left?", "type": "order", "split": "test", "ranges": [[20, 39]]}
+{"id": "q34", "video": "pavement-3.avi", "question": "someone picks the bag up again", "type": "event", "split": "test", "ranges": []}
+{"id": "q35", "video": "pavement-3.avi", "question": "a person with an umbrella", "type": "appearance", "split": "test", "ranges": []}
+{"id": "q36", "video": "entrance-night-2.avi", "question": "a group of three people walking in together", "type": "appearance", "split": "test", "ranges": [[187, 195]]}
+{"id": "q37", "video": "entrance-night-2.avi", "question": "when did someone leave a bag?", "type": "event", "split": "test", "ranges": [[112, 119], [177, 185]]}
+{"id": "q38", "video": "entrance-night-2.avi", "question": "someone picks up the bag and takes it", "type": "event", "split": "test", "ranges": [[131, 136], [205, 209]]}
+{"id": "q39", "video": "entrance-night-2.avi", "question": "what happened after the first bag was left?", "type": "order", "split": "test", "ranges": [[116, 136]]}
+{"id": "q40", "video": "entrance-night-2.avi", "question": "a person riding a bicycle", "type": "appearance", "split": "test", "ranges": []}
+{"id": "q41", "video": "meeting-room-1.avi", "question": "a person talking on the phone", "type": "appearance", "split": "test", "ranges": [[112, 126]]}
+{"id": "q42", "video": "meeting-room-1.avi", "question": "a purple bag", "type": "appearance", "split": "test", "ranges": [[113, 160]]}
+{"id": "q43", "video": "meeting-room-1.avi", "question": "the lights are switched on", "type": "event", "split": "test", "ranges": [[49, 63]]}
+{"id": "q44", "video": "meeting-room-1.avi", "question": "someone enters the room", "type": "event", "split": "test", "ranges": [[109, 115]]}
+{"id": "q45", "video": "meeting-room-1.avi", "question": "a bag is left on the table", "type": "event", "split": "test", "ranges": [[119, 131]]}
+{"id": "q46", "video": "meeting-room-1.avi", "question": "what happened before the bag was left?", "type": "order", "split": "test", "ranges": [[109, 121]]}
+{"id": "q47", "video": "meeting-room-1.avi", "question": "a person in a red shirt", "type": "appearance", "split": "test", "ranges": []}
+{"id": "q48", "video": "meeting-room-2.avi", "question": "a long instrument case", "type": "appearance", "split": "test", "ranges": [[109, 160]]}
+{"id": "q49", "video": "meeting-room-2.avi", "question": "the lights are switched off", "type": "event", "split": "test", "ranges": [[47, 58]]}
+{"id": "q50", "video": "meeting-room-2.avi", "question": "someone puts a case down on the table and leaves", "type": "event", "split": "test", "ranges": [[116, 126]]}
+{"id": "q51", "video": "meeting-room-2.avi", "question": "what happened just before the case was left?", "type": "order", "split": "test", "ranges": [[107, 118]]}
+{"id": "q52", "video": "meeting-room-2.avi", "question": "two people talking", "type": "appearance", "split": "test", "ranges": []}
+{"id": "q53", "video": "meeting-room-4.avi", "question": "a black bag on a table", "type": "appearance", "split": "test", "ranges": [[40, 76]]}
+{"id": "q54", "video": "meeting-room-4.avi", "question": "someone enters the room", "type": "event", "split": "test", "ranges": [[31, 35]]}
+{"id": "q55", "video": "meeting-room-4.avi", "question": "when was the bag left?", "type": "event", "split": "test", "ranges": [[40, 50]]}
+{"id": "q56", "video": "meeting-room-4.avi", "question": "what happened before the bag was left?", "type": "order", "split": "test", "ranges": [[31, 42]]}
+{"id": "q57", "video": "meeting-room-4.avi", "question": "a purple bag", "type": "appearance", "split": "test", "ranges": []}
+{"id": "q58", "video": "campus-road.avi", "question": "a person wearing a red jacket", "type": "appearance", "split": "test", "ranges": [[42, 80]]}
+{"id": "q59", "video": "campus-road.avi", "question": "a person pushing a bicycle", "type": "appearance", "split": "test", "ranges": []}
+{"id": "q60", "video": "campus-road.avi", "question": "someone leaves a bag", "type": "event", "split": "test", "ranges": []}
+{"id": "q61", "video": "station-hall.avi", "question": "a person in a red top close to the camera", "type": "appearance", "split": "test", "ranges": [[100, 109]]}
+{"id": "q62", "video": "station-hall.avi", "question": "a dog", "type": "appearance", "split": "test", "ranges": []}

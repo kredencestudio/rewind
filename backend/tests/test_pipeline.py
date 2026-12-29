@@ -1,51 +1,11 @@
 """Ingest and search against a real database and real video files, with a stand-in for CLIP."""
 
-from fractions import Fraction
-
-import av
-import numpy as np
 import pytest
+from helpers import ColourEmbedder, ScriptedTracker, write_video
 
-from rewind.pipeline import ingest
+from rewind.config import Settings
+from rewind.pipeline import process, register
 from rewind.search.frames import ranked_frames, search
-
-
-class ColourEmbedder:
-    """Describes an image by its average colour, so the right answer is known."""
-
-    name = "colour"
-    device = "cpu"
-    batch_size = 4
-
-    def embed_images(self, images):
-        return np.stack([self._vector(np.asarray(i).mean(axis=(0, 1))) for i in images])
-
-    def embed_text(self, text):
-        return self._vector({"red": (255, 0, 0), "blue": (0, 0, 255)}[text])
-
-    def _vector(self, rgb):
-        vector = np.zeros(512, dtype=np.float32)
-        vector[:3] = np.asarray(rgb) + 1
-        return vector / np.linalg.norm(vector)
-
-
-def write_video(path, scenes):
-    """scenes: (seconds, frames per second, colour). Rates may differ, as on real recorders."""
-    with av.open(str(path), "w") as out:
-        stream = out.add_stream("libx264", rate=30)
-        codec = stream.codec_context
-        codec.width, codec.height, codec.pix_fmt = 64, 64, "yuv420p"
-        codec.time_base = Fraction(1, 1000)
-        start = 0.0
-        for seconds, fps, colour in scenes:
-            for i in range(int(seconds * fps)):
-                pixels = np.full((64, 64, 3), colour, dtype=np.uint8)
-                frame = av.VideoFrame.from_ndarray(pixels, format="rgb24")
-                frame.pts = round((start + i / fps) * 1000)
-                frame.time_base = Fraction(1, 1000)
-                out.mux(stream.encode(frame))
-            start += seconds
-        out.mux(stream.encode())
 
 
 @pytest.fixture
@@ -56,10 +16,11 @@ def video(tmp_path):
     return path
 
 
-def run(conn, path, tmp_path, embedder=None):
-    return ingest(
-        conn, embedder or ColourEmbedder(), path, camera="door", data_dir=tmp_path, fps=1.0
-    )
+def run(conn, path, tmp_path, embedder=None, tracker=None, **settings):
+    settings = Settings(data_dir=tmp_path, **({"skip_unchanged": False} | settings))
+    video_id = register(conn, path, camera="door")
+    conn.commit()
+    return video_id, process(conn, video_id, embedder or ColourEmbedder(), tracker, settings)
 
 
 def count(conn):
@@ -117,3 +78,48 @@ def test_search_looks_past_a_long_scene_that_fills_the_first_page(conn, tmp_path
     red = ColourEmbedder().embed_text("red")
     moments = search(conn, red, "colour", k=2, gap_s=228)
     assert len(moments) == 2
+
+
+def test_unchanged_frames_are_skipped_but_their_time_is_still_covered(conn, video, tmp_path):
+    video_id, stats = run(conn, video, tmp_path, skip_unchanged=True, max_gap_s=8)
+    assert stats.sampled == 30
+    assert stats.frames == 6  # each 10s scene: its first frame, and one more after 8s
+    spans = conn.execute(
+        "SELECT t_start, t_end FROM frames WHERE video_id = %s ORDER BY t_start", (video_id,)
+    ).fetchall()
+    assert all(a[1] == pytest.approx(b[0]) for a, b in zip(spans, spans[1:], strict=False))
+    assert spans[-1][1] == pytest.approx(30, abs=1)
+
+
+def test_people_become_events_and_zones_can_be_added_later(conn, video, tmp_path):
+    from psycopg.types.json import Jsonb
+
+    from rewind.events.analyse import apply_zones
+    from rewind.search.moments import events
+
+    # Walks from the left edge to the right one between 2s and 12s, at 5 frames a second.
+    def script(n):
+        t = n / 5
+        x = (t - 2) / 10 * 0.8
+        return [(7, "person", (x, 0.4, x + 0.2, 0.9))] if 2 <= t <= 12 else []
+
+    # Every frame must reach the tracker, so make sure something always moves.
+    moving = tmp_path / "moving.mp4"
+    write_video(moving, [(1, 5, (n * 90 % 256, 0, 0)) for n in range(20)])
+    video_id, _ = run(conn, moving, tmp_path, tracker=ScriptedTracker(script))
+    assert [e.event_type for e in events(conn, video_id=video_id)] == [
+        "person_appeared",
+        "person_gone",
+    ]
+
+    (camera,) = conn.execute("SELECT camera_id FROM videos").fetchone()
+    door = [[0.6, 0.5], [1, 0.5], [1, 1], [0.6, 1]]
+    conn.execute(
+        "INSERT INTO zones (camera_id, name, polygon) VALUES (%s, 'door', %s)",
+        (camera, Jsonb(door)),
+    )
+    for _ in range(2):  # doing it again must not add a second copy
+        apply_zones(conn, video_id)
+    (entered,) = events(conn, video_id=video_id, types=["zone_entered"])
+    assert entered.text == 'Person 1 entered "door"'
+    assert entered.t == pytest.approx(8.25, abs=0.5)  # the feet reach x = 0.6

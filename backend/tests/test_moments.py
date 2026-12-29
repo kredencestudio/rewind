@@ -2,7 +2,7 @@ from rewind.search.frames import Hit, best_moments
 
 
 def hits(*pairs, video_id=1):
-    return [Hit(video_id, "cam", "v.mp4", None, t, "", score) for t, score in pairs]
+    return [Hit(video_id, t, t + 1, "", score, score) for t, score in pairs]
 
 
 def times(kept):

@@ -1,6 +1,6 @@
 """Choose which decoded frames to keep."""
 
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 
 
@@ -36,3 +36,31 @@ def sample_fixed_rate[F](frames: Iterable[tuple[float, F]], fps: float) -> Itera
         tick = int(t * fps + 1e-3) + 1
     if kept is not None:
         yield Sample(kept[0], max(last_t, kept[0]), kept[1])
+
+
+def drop_unchanged[F, V](
+    samples: Iterable[Sample[F]],
+    look: Callable[[F], V],
+    change: Callable[[V, V], float],
+    threshold: float,
+    max_gap_s: float,
+) -> Iterator[Sample[F]]:
+    """Keep a sample only when it differs from the last one kept.
+
+    Comparing with the last kept sample, not the previous one, means slow change adds up until it
+    is noticed. A kept sample's range stretches over the ones dropped after it, so every second of
+    video still leads to a searchable frame.
+    """
+    kept: Sample[F] | None = None
+    kept_view: V | None = None
+    for sample in samples:
+        view = look(sample.frame)
+        if kept is not None:
+            same = change(kept_view, view) <= threshold
+            if same and sample.t_start - kept.t_start < max_gap_s:
+                kept = Sample(kept.t_start, sample.t_end, kept.frame)
+                continue
+            yield kept
+        kept, kept_view = sample, view
+    if kept is not None:
+        yield kept
